@@ -1,0 +1,18 @@
+# .NET build, restore, and test output
+[Bb]in/
+[Oo]bj/
+[Tt]est[Rr]esults/
+
+# IDE caches and personal settings
+.vs/
+*.user
+*.suo
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Operating system metadata
+.DS_Store
+Thumbs.db

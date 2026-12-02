@@ -1,0 +1,6 @@
+@SolicitorsLookupSystem.Server_HostAddress = http://localhost:0
+
+GET {{SolicitorsLookupSystem.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
