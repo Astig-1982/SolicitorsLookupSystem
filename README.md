@@ -33,5 +33,6 @@ In VS Code with C# Dev Kit, you can also select **C#: SolicitorsLookupSystem.Cli
 
 ## Future enhancements
 
+- Add integration and unit tests.
 - Connect the app to a SQL database and use Entity Framework Core for CRUD operations on saved search locations and preferences.
 - Add authentication so each user can sign in and customise their search experience.
