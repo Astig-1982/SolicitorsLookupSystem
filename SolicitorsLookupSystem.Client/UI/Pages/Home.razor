@@ -1,0 +1,126 @@
+@page "/"
+@using Microsoft.AspNetCore.Components.Sections
+@using SolicitorsLookupSystem.Client.UI.Components
+
+<PageTitle>Solicitor Search</PageTitle>
+
+<SectionContent SectionName="location-controls">
+    <LocationControls Locations="_locations" SelectedLocations="_selectedLocations" IsLoading="_isLoading"
+                      LocationToggled="ToggleLocationAsync" LocationRemoved="RemoveLocation"
+                      LocationAdded="AddLocationAsync" />
+</SectionContent>
+
+<div class="search-page" inert="@_isLoading">
+    <div class="search-heading">
+        <h1>Solicitor Search</h1>
+        <img class="infotrack-logo" src="images/infotrack-logo.png" alt="InfoTrack" width="424" height="168" />
+    </div>
+
+    <form class="search-panel" @onsubmit="ApplyFilter" @onsubmit:preventDefault>
+        <div class="search-field">
+            <div class="filter-label">
+                <label class="lookup-label" for="firm-name">Firm name</label>
+                <span class="filter-help">
+                    <span class="filter-help-icon" tabindex="0" aria-label="Help with the firm name filter" aria-describedby="firm-filter-help">?</span>
+                    <span class="filter-help-popup" id="firm-filter-help" role="tooltip">Filter the loaded results by firm name</span>
+                </span>
+            </div>
+            <input class="lookup-input" id="firm-name" type="search" @bind="_firmName" @bind:event="oninput" autocomplete="off" />
+        </div>
+        <button type="submit" class="lookup-action search-button">Filter</button>
+        <button type="button" class="lookup-action clear-button" @onclick="ClearFilter">Clear</button>
+        <div class="london-area-field">
+            <div class="filter-label">
+                <label class="lookup-label" for="london-area">London area</label>
+                <span class="filter-help">
+                    <span class="filter-help-icon" tabindex="0" aria-label="Help with the London area filter" aria-describedby="london-filter-help">?</span>
+                    <span class="filter-help-popup" id="london-filter-help" role="tooltip">When London is selected, this filter shows only the London listings for the chosen area. Other locations stay visible.</span>
+                </span>
+            </div>
+            <select class="lookup-input" id="london-area" @bind="_londonArea" @bind:after="UpdateResults"
+                    disabled="@(!_selectedLocations.Contains(LondonLocation))">
+                <option value="">All London areas</option>
+                @foreach (var area in _londonAreaNames)
+                {
+                    <option value="@area">@area</option>
+                }
+            </select>
+        </div>
+    </form>
+
+    <section class="results" aria-labelledby="results-title">
+        <div class="results-heading">
+            <h2 id="results-title">Results</h2>
+            <div class="location-chips" role="group" aria-label="Selected locations">
+                @foreach (var location in _locations.Where(_selectedLocations.Contains))
+                {
+                    <span class="location-chip" @key="location">
+                        @GetLocationChipLabel(location)
+                        <button type="button" aria-label="Remove @location" @onclick="() => ToggleLocationAsync(location)">×</button>
+                    </span>
+                }
+            </div>
+            <button type="button" class="refresh-results" disabled="@(_selectedLocations.Count == 0)"
+                    @onclick="RefreshResultsAsync">Refresh results</button>
+        </div>
+
+        @if (_londonLoad is not null)
+        {
+            <p class="london-progress" role="status">
+                <span class="search-spinner" aria-hidden="true"></span>
+                @if (_londonProgress is { TotalAreas: > 0 } progress)
+                {
+                    <span>London: @progress.AreasChecked of @progress.TotalAreas areas checked</span>
+                }
+                else
+                {
+                    <span>Fetching London areas…</span>
+                }
+            </p>
+        }
+        else if (_showLondonCompletion)
+        {
+            <p class="london-progress london-completion" role="status">
+                <span>Loading results for London complete.</span>
+                @if (_failedLondonAreas > 0)
+                {
+                    <span>Couldn’t refresh @_failedLondonAreas @(_failedLondonAreas == 1 ? "area" : "areas").</span>
+                }
+            </p>
+        }
+
+        @if (_visibleResults.Count > 0)
+        {
+            <p role="status">@_visibleResults.Count @(_visibleResults.Count == 1 ? "listing" : "listings")</p>
+            <SolicitorResultsTable Results="_visibleResults" />
+        }
+        else if (!_isLoading && _londonLoad is null && EmptyResultsMessage is { } emptyMessage)
+        {
+            <p role="status">@emptyMessage</p>
+        }
+    </section>
+</div>
+
+@if (_isLoading)
+{
+    <div class="loading-overlay" role="status">
+        <div class="loading-message">
+            <span class="search-spinner" aria-hidden="true"></span>
+            Fetching updated results
+        </div>
+    </div>
+}
+
+@if (_failedLocations.Count > 0 || _searchError is not null)
+{
+    <div class="notifications" role="alert">
+        @foreach (var location in _failedLocations)
+        {
+            <p class="search-notification">Couldn’t retrieve listings for @(location).</p>
+        }
+        @if (_searchError is not null)
+        {
+            <p class="search-notification">@_searchError</p>
+        }
+    </div>
+}

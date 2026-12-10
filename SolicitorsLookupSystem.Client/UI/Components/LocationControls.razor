@@ -1,0 +1,28 @@
+<div inert="@IsLoading">
+    <h2 class="sidebar-heading">Locations</h2>
+    <nav class="location-list" aria-label="Search locations">
+        @foreach (var location in Locations)
+        {
+            var isSelected = SelectedLocations.Contains(location);
+            <div @key="location" class="location-row">
+                <button type="button" class="location-toggle"
+                        aria-label="@location" aria-pressed="@(isSelected ? "true" : "false")"
+                        @onclick="() => LocationToggled.InvokeAsync(location)">
+                    @location
+                    @if (isSelected)
+                    {
+                        <span aria-hidden="true">✓</span>
+                    }
+                </button>
+                <button type="button" class="location-remove" aria-label="Remove @location from sidebar"
+                        title="Remove from sidebar" @onclick="() => LocationRemoved.InvokeAsync(location)">×</button>
+            </div>
+        }
+    </nav>
+
+    <form class="add-location" @onsubmit="AddLocationAsync" @onsubmit:preventDefault>
+        <label class="lookup-label" for="new-location">Add location</label>
+        <input class="lookup-input" id="new-location" @bind="_newLocation" @bind:event="oninput" autocomplete="off" required />
+        <button type="submit" class="lookup-action" disabled="@(string.IsNullOrWhiteSpace(_newLocation))">Add location</button>
+    </form>
+</div>

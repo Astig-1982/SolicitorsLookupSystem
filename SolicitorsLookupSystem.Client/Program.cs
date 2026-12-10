@@ -1,10 +1,21 @@
-using SolicitorsLookupSystem.Client.Components;
+using SolicitorsLookupSystem.Client.UI;
+using SolicitorsLookupSystem.Client.SolicitorsServices.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddHttpClient<ISolicitorsComClient, SolicitorsComClient>(client =>
+{
+    // Solicitors.com can return a placeholder body to requests without a User-Agent.
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("SolicitorsLookupSystem/1.0");
+});
+builder.Services.AddTransient<ISolicitorsSearchService, SolicitorsSearchService>();
+builder.Services.AddTransient<ISolicitorsResultsParser, SolicitorsResultsParser>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<LondonAreaResultsCache>();
+builder.Services.AddSingleton<SolicitorResultsCache>();
 
 var app = builder.Build();
 
@@ -21,6 +32,12 @@ app.UseHttpsRedirection();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
+app.MapGet("/images/infotrack-logo.png", () =>
+{
+    var logo = typeof(App).Assembly.GetManifestResourceStream("InfoTrackLogo.png")
+        ?? throw new InvalidOperationException("The embedded InfoTrack logo is missing.");
+    return Results.File(logo, "image/png");
+});
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

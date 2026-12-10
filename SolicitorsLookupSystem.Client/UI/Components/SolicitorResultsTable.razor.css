@@ -1,0 +1,40 @@
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line-subtle);
+    border-radius: 10px;
+}
+
+table {
+    width: 100%;
+    min-width: 740px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: .925rem;
+}
+
+th, td {
+    padding: 13px 16px;
+    vertical-align: top;
+}
+
+thead {
+    color: var(--brand-blue);
+    background: #eef6f8;
+    border-bottom: 3px solid var(--brand-blue);
+}
+
+tbody tr + tr {
+    border-top: 1px solid var(--line-subtle);
+}
+
+tbody th {
+    color: var(--brand-blue);
+}
+
+.contact {
+    white-space: nowrap;
+}
+
+a {
+    text-underline-offset: 3px;
+}

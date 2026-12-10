@@ -1,0 +1,13 @@
+.sidebar-brand {
+    padding: 22px 24px;
+    border-bottom: 1px solid #ffffff30;
+    color: white;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+@media (max-width: 640.98px) {
+    .sidebar-brand {
+        padding: 14px 20px;
+    }
+}

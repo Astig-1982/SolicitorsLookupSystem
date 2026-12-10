@@ -1,0 +1,44 @@
+@using SolicitorsLookupSystem.Client.SolicitorsServices.Models
+
+<div class="table-wrap" tabindex="0" role="region" aria-label="Solicitor results table">
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Firm</th>
+                <th scope="col">Location</th>
+                <th scope="col">Address</th>
+                <th scope="col">Postcode</th>
+                <th scope="col">Phone</th>
+                <th scope="col">Profile</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var result in Results)
+            {
+                <tr>
+                    <th scope="row">@result.FirmName</th>
+                    <td>@(result.Location ?? "—")</td>
+                    <td>@(result.Address ?? "—")</td>
+                    <td class="contact">@(result.Postcode ?? "—")</td>
+                    <td class="contact">@(result.PhoneNumber ?? "—")</td>
+                    <td class="contact">
+                        @if (result.ProfileUri is { } profileUri)
+                        {
+                            <a href="@profileUri" target="_blank" rel="noopener noreferrer"
+                               aria-label="View profile for @result.FirmName on Solicitors.com (opens in a new tab)">View Profile</a>
+                        }
+                        else
+                        {
+                            <span>—</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<SolicitorSearchResult> Results { get; set; } = [];
+}

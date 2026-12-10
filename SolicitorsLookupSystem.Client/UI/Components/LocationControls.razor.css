@@ -1,0 +1,86 @@
+.sidebar-heading {
+    margin: 20px 24px 4px;
+    color: white;
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+.location-list {
+    display: grid;
+    gap: 6px;
+    padding: 8px 12px 16px;
+}
+
+.location-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36px;
+    gap: 4px;
+}
+
+.location-remove {
+    min-height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: white;
+    font-size: 1.1rem;
+}
+
+.location-remove:hover {
+    background: #ffffff30;
+}
+
+.location-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: #ffffff18;
+    color: white;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.location-toggle:hover {
+    background: #ffffff30;
+}
+
+.location-toggle[aria-pressed="true"] {
+    background: var(--brand-amber);
+    color: var(--brand-blue);
+    font-weight: 700;
+}
+
+.add-location {
+    display: grid;
+    gap: 8px;
+    padding: 8px 16px 24px;
+}
+
+.add-location label {
+    color: white;
+}
+
+.add-location button {
+    justify-self: start;
+    background: white;
+    cursor: pointer;
+}
+
+.add-location button:hover {
+    background-color: #9ec7e6;
+}
+
+.add-location button:hover:enabled {
+    background: #e9edf0;
+}
+
+@media (max-width: 640.98px) {
+    .location-list {
+        grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+    }
+}

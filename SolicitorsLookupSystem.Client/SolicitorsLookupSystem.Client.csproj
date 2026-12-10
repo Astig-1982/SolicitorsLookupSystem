@@ -7,4 +7,8 @@
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="UI/Images/InfoTrack_logo.png" LogicalName="InfoTrackLogo.png" />
+  </ItemGroup>
+
 </Project>
