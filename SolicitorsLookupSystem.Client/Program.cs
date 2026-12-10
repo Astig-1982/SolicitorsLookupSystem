@@ -32,12 +32,6 @@ app.UseHttpsRedirection();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
-app.MapGet("/images/infotrack-logo.png", () =>
-{
-    var logo = typeof(App).Assembly.GetManifestResourceStream("InfoTrackLogo.png")
-        ?? throw new InvalidOperationException("The embedded InfoTrack logo is missing.");
-    return Results.File(logo, "image/png");
-});
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

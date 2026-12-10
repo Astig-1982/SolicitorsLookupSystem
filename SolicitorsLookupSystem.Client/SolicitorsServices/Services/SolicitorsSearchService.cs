@@ -12,6 +12,7 @@ public sealed class SolicitorsSearchService : ISolicitorsSearchService
     private readonly ISolicitorsComClient _client;
     private readonly ISolicitorsResultsParser _parser;
     private readonly LondonAreaResultsCache _londonAreaCache;
+    private readonly ILogger<SolicitorsSearchService> _logger;
 
     /// <summary>
     /// Creates a service for conveyancing searches on Solicitors.com.
@@ -19,14 +20,17 @@ public sealed class SolicitorsSearchService : ISolicitorsSearchService
     /// <param name="client">The client used to retrieve pages from Solicitors.com.</param>
     /// <param name="parser">The parser used to extract firm listings from the fetched pages.</param>
     /// <param name="londonAreaCache">The cache for individual London areas.</param>
+    /// <param name="logger">The logger for failed location and area searches.</param>
     public SolicitorsSearchService(
         ISolicitorsComClient client,
         ISolicitorsResultsParser parser,
-        LondonAreaResultsCache londonAreaCache)
+        LondonAreaResultsCache londonAreaCache,
+        ILogger<SolicitorsSearchService> logger)
     {
         _client = client;
         _parser = parser;
         _londonAreaCache = londonAreaCache;
+        _logger = logger;
     }
 
     /// <inheritdoc />
@@ -69,7 +73,7 @@ public sealed class SolicitorsSearchService : ISolicitorsSearchService
             {
                 // Cancellation belongs to the whole batch. Other failures belong to this location.
                 cancellationToken.ThrowIfCancellationRequested();
-                Console.WriteLine($"Couldn’t retrieve listings for {location}: {error}");
+                _logger.LogError(error, "Couldn’t retrieve listings for {Location}.", location);
                 outcomes.Add(new LocationSearchOutcome(location, null));
             }
         }
@@ -239,7 +243,7 @@ public sealed class SolicitorsSearchService : ISolicitorsSearchService
             cancellationToken.ThrowIfCancellationRequested();
 
             // A broken area link should not discard listings from the rest of London.
-            Console.WriteLine($"Skipping London area '{areaUri}': {error.Message}");
+            _logger.LogWarning(error, "Skipping London area {AreaUri}.", areaUri);
             return null;
         }
     }

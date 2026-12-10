@@ -5,10 +5,25 @@ namespace SolicitorsLookupSystem.Client.SolicitorsServices.Services;
 /// <summary>
 /// Sends HTTP requests to Solicitors.com and reads the HTML responses.
 /// </summary>
-/// <param name="httpClient">The HTTP client used to fetch pages.</param>
-public sealed class SolicitorsComClient(HttpClient httpClient) : ISolicitorsComClient
+public sealed class SolicitorsComClient : ISolicitorsComClient
 {
     private static readonly Uri SiteRoot = new("https://www.solicitors.com/");
+
+    private readonly HttpClient _httpClient;
+    private readonly ILogger<SolicitorsComClient> _logger;
+
+    /// <summary>
+    /// Creates a client for fetching Solicitors.com pages.
+    /// </summary>
+    /// <param name="httpClient">The HTTP client used to fetch pages.</param>
+    /// <param name="logger">The logger for failed HTTP requests.</param>
+    public SolicitorsComClient(
+        HttpClient httpClient,
+        ILogger<SolicitorsComClient> logger)
+    {
+        _httpClient = httpClient;
+        _logger = logger;
+    }
 
     /// <inheritdoc />
     public async Task<SolicitorsComPage> GetPageAsync(Uri pageUri, CancellationToken cancellationToken = default)
@@ -23,7 +38,7 @@ public sealed class SolicitorsComClient(HttpClient httpClient) : ISolicitorsComC
 
         try
         {
-            using var response = await httpClient.GetAsync(requestUri, cancellationToken);
+            using var response = await _httpClient.GetAsync(requestUri, cancellationToken);
             response.EnsureSuccessStatusCode();
 
             var html = await response.Content.ReadAsStringAsync(cancellationToken);
@@ -33,7 +48,7 @@ public sealed class SolicitorsComClient(HttpClient httpClient) : ISolicitorsComC
         }
         catch (Exception error) when (error is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
-            Console.WriteLine($"Failed to fetch Solicitors.com page '{requestUri}': {error}");
+            _logger.LogWarning(error, "Failed to fetch Solicitors.com page {PageUri}.", requestUri);
             throw;
         }
     }
