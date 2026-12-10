@@ -30,3 +30,8 @@ In VS Code with C# Dev Kit, you can also select **C#: SolicitorsLookupSystem.Cli
 - **Search London.** London covers many area pages, so the first search can take longer. Results appear in batches, with progress above the table, while you continue using the page. If an area fails, successful listings remain visible and the completion message indicates incomplete coverage.
 - **Refresh results.** The app uses ASP.NET Core’s in-memory cache (`IMemoryCache`) to reuse results for recently searched locations and individual London areas. Cached results are treated as fresh for 24 hours. **Refresh results** fetches the selected locations again while keeping their existing rows visible. The cache clears when the app restarts.
 - **View a profile.** Select **View Profile** to open the firm’s original Solicitors.com listing in a new tab.
+
+## Future enhancements
+
+- Connect the app to a SQL database and use Entity Framework Core for CRUD operations on saved search locations and preferences.
+- Add authentication so each user can sign in and customise their search experience.
